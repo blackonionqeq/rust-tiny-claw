@@ -428,21 +428,27 @@ fn export_worker(
                 Err(_) => break,
             }
         }
-        let _ = exporter.export(&batch);
+        report_export_error(exporter.export(&batch));
         batch.clear();
     }
 
     while let Ok(record) = receiver.try_recv() {
         batch.push(record);
         if batch.len() >= batch_size {
-            let _ = exporter.export(&batch);
+            report_export_error(exporter.export(&batch));
             batch.clear();
         }
     }
     if !batch.is_empty() {
-        let _ = exporter.export(&batch);
+        report_export_error(exporter.export(&batch));
     }
-    let _ = exporter.shutdown();
+    report_export_error(exporter.shutdown());
+}
+
+fn report_export_error(result: Result<(), TraceExportError>) {
+    if let Err(error) = result {
+        eprintln!("trace export failed: {error}");
+    }
 }
 
 fn now_unix_nano() -> u128 {

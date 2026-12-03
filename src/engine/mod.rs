@@ -268,6 +268,7 @@ where
                 span_name,
                 vec![
                     TraceAttribute::new("provider.name", self.provider.name()),
+                    TraceAttribute::new("langfuse.observation.input", llm_input_preview(messages)),
                     TraceAttribute::new("llm.stream", stream),
                     TraceAttribute::new("llm.input_message_count", messages.len()),
                     TraceAttribute::new(
@@ -300,6 +301,10 @@ where
                 Ok(message) => {
                     trace_span.add_attributes([
                         TraceAttribute::new("llm.success", true),
+                        TraceAttribute::new(
+                            "langfuse.observation.output",
+                            compact_trace_text(&message.content),
+                        ),
                         TraceAttribute::new(
                             "llm.emitted_tool_call_count",
                             message.tool_calls.len(),
@@ -453,6 +458,24 @@ where
         transcript.extend(session.history());
         Ok(transcript)
     }
+}
+
+fn llm_input_preview(messages: &[Message]) -> String {
+    messages
+        .iter()
+        .rev()
+        .find(|message| !message.content.is_empty())
+        .map(|message| compact_trace_text(&message.content))
+        .unwrap_or_default()
+}
+
+fn compact_trace_text(value: &str) -> String {
+    const MAX_CHARS: usize = 2_000;
+    let mut compact = value.chars().take(MAX_CHARS).collect::<String>();
+    if value.chars().count() > MAX_CHARS {
+        compact.push_str("...");
+    }
+    compact
 }
 
 fn execute_one_tool(

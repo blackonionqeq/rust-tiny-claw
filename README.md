@@ -236,6 +236,11 @@ Common variables:
 - `TINY_CLAW_OTLP_ENDPOINT`: OpenTelemetry Collector base URL for `otlp` or
   `both` tracing modes, for example `http://localhost:4318`. The runtime sends
   traces to `/v1/traces`.
+- `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY`: when
+  all three are present, tracing defaults to `otlp` and sends OTLP/HTTP JSON to
+  `{LANGFUSE_BASE_URL}/api/public/otel/v1/traces` with Langfuse Basic Auth.
+  Self-hosted Langfuse must be v3.22.0 or newer. Set `TINY_CLAW_TRACE=off` to
+  explicitly disable export, or `both` to keep local JSON traces too.
 
 Claude-compatible providers also use:
 
